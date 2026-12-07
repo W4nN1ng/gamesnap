@@ -9,7 +9,11 @@
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/W4nN1ng/gamesnap" />
     <Icon Id="GameSnapIcon" SourceFile="$(AppIcon)" />
     <Property Id="ARPPRODUCTICON" Value="GameSnapIcon" />
-    <Launch Condition="Installed OR WindowsBuild &gt;= 22621"
+    <Property Id="WINDOWSBUILDNUMBER">
+      <RegistrySearch Id="ReadWindowsBuild" Root="HKLM" Key="SOFTWARE\Microsoft\Windows NT\CurrentVersion"
+                      Name="CurrentBuildNumber" Type="raw" Bitness="always64" />
+    </Property>
+    <Launch Condition="Installed OR WINDOWSBUILDNUMBER &gt;= 22621"
             Message="GameSnap requires Windows 11 22H2 or later." />
 
     <StandardDirectory Id="LocalAppDataFolder">
