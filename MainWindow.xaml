@@ -45,7 +45,7 @@
                             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="游戏快照" FontSize="24" FontWeight="SemiBold"/>
-                                <TextBlock Text="全屏游戏中按下快捷键，当前画面直接存入相册。" Foreground="{StaticResource Muted}" Margin="0,7,0,0" TextWrapping="Wrap"/>
+                                <TextBlock Text="全屏游戏中按下快捷键，当前画面直接存入相册并复制到剪贴板。" Foreground="{StaticResource Muted}" Margin="0,7,0,0" TextWrapping="Wrap"/>
                                 <TextBlock x:Name="QuickDestination" Margin="0,11,12,0" Foreground="#B4CFBB" TextTrimming="CharacterEllipsis"/>
                             </StackPanel>
                             <Button x:Name="HeroShortcut" Grid.Column="1" Content="F10" Style="{StaticResource Primary}"
@@ -99,8 +99,14 @@
                                 <TextBlock Text="快速截图键" Margin="0,0,14,0" VerticalAlignment="Center"/>
                                 <ComboBox x:Name="QuickKeyChoice" Width="160" SelectionChanged="QuickKey_Changed" AutomationProperties.Name="快速截图键"/>
                             </StackPanel>
-                            <CheckBox x:Name="AllMonitorsSetting" Content="快速截图保存所有显示器的画面" Click="Options_Click"/>
-                            <CheckBox x:Name="StartInTraySetting" Content="启动时直接进入系统托盘" Click="Options_Click" Margin="0"/>
+                            <CheckBox x:Name="AllMonitorsSetting" Content="快速截图保存所有显示器的画面" Click="Options_Click" Margin="0"/>
+                        </StackPanel>
+                    </Border>
+                    <Border CornerRadius="13" Background="{StaticResource Panel}" BorderBrush="{StaticResource Stroke}" BorderThickness="1" Padding="20" Margin="0,0,0,13">
+                        <StackPanel>
+                            <TextBlock Text="启动" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,12"/>
+                            <CheckBox x:Name="RunAtLoginSetting" Content="登录 Windows 后自动启动并进入托盘" Click="RunAtLogin_Click"/>
+                            <CheckBox x:Name="StartInTraySetting" Content="手动启动时直接进入系统托盘" Click="Options_Click" Margin="0"/>
                         </StackPanel>
                     </Border>
                     <Border CornerRadius="13" Background="{StaticResource Panel}" BorderBrush="{StaticResource Stroke}" BorderThickness="1" Padding="20" Margin="0,0,0,13">

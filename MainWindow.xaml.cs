@@ -75,7 +75,12 @@ public partial class MainWindow : Window
 
     private void Home_Click(object sender, RoutedEventArgs e) => ShowPage(HomePage);
     private void Album_Click(object sender, RoutedEventArgs e) => ShowPage(AlbumPage);
-    private void Settings_Click(object sender, RoutedEventArgs e) => ShowPage(SettingsPage);
+    private void Settings_Click(object sender, RoutedEventArgs e)
+    {
+        ShowPage(SettingsPage);
+        try { RunAtLoginSetting.IsChecked = StartupRegistration.IsEnabled(); }
+        catch (Exception error) { Report(error); }
+    }
     private void Hide_Click(object sender, RoutedEventArgs e) => Hide();
     private void OpenAlbum_Click(object sender, RoutedEventArgs e) => OwnerApp.OpenAlbum();
     private void Refresh_Click(object sender, RoutedEventArgs e) => _ = RefreshVisibleFiles();
@@ -92,9 +97,9 @@ public partial class MainWindow : Window
         SetStatus(error.Message);
     }
 
-    internal void CaptureSaved(string path, string source)
+    internal void CaptureSaved(string path, string details)
     {
-        SetStatus($"已保存  ·  {Path.GetFileName(path)}  ·  {source}");
+        SetStatus($"已保存  ·  {Path.GetFileName(path)}  ·  {details}");
         if (IsVisible) _ = RefreshVisibleFiles();
     }
 
@@ -296,6 +301,21 @@ public partial class MainWindow : Window
         _settings.DesktopAudio = DesktopSetting.IsChecked == true;
         _settings.Microphone = MicrophoneSetting.IsChecked == true;
         SaveSettings();
+    }
+
+    private void RunAtLogin_Click(object sender, RoutedEventArgs e)
+    {
+        bool enabled = RunAtLoginSetting.IsChecked == true;
+        try
+        {
+            StartupRegistration.SetEnabled(enabled);
+            SetStatus(enabled ? "已开启登录 Windows 后自动启动" : "已关闭登录 Windows 后自动启动");
+        }
+        catch (Exception error)
+        {
+            RunAtLoginSetting.IsChecked = !enabled;
+            Report(error);
+        }
     }
 
     private void ChangeAlbum_Click(object sender, RoutedEventArgs e)

@@ -26,11 +26,19 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        if (e.Args is ["--remove-own-startup"])
+        {
+            try { StartupRegistration.RemoveCurrentExecutable(); }
+            catch (Exception error) { Settings.Log(error); Shutdown(1); return; }
+            Shutdown();
+            return;
+        }
+        bool trayOnly = e.Args.Contains("--tray");
         _instance = new Mutex(true, @"LocalGameSnap-Application", out bool first);
         _showEvent = new EventWaitHandle(false, EventResetMode.AutoReset, @"LocalGameSnap-Reopen");
         if (!first)
         {
-            _showEvent.Set();
+            if (!trayOnly) _showEvent.Set();
             Shutdown();
             return;
         }
@@ -51,7 +59,7 @@ public partial class App : Application
         UpdateHotkeys();
         _listener = ThreadPool.RegisterWaitForSingleObject(_showEvent,
             (_, _) => Dispatcher.BeginInvoke(ShowApp), null, Timeout.Infinite, false);
-        if (!e.Args.Contains("--tray") && !Preferences.StartInTray) ShowApp();
+        if (!trayOnly && !Preferences.StartInTray) ShowApp();
     }
 
     internal bool TrySetQuickKey(string key)
@@ -130,8 +138,19 @@ public partial class App : Application
                 Settings.WriteImage(capture.Image, output);
                 return capture;
             });
-            _tray!.Text = $"GameSnap · 已保存 {result.Image.PixelWidth} × {result.Image.PixelHeight}";
-            _window?.CaptureSaved(output, result.Source);
+            string clipboardStatus;
+            try
+            {
+                await CopyQuickCaptureAsync(result.Image);
+                clipboardStatus = "已复制到剪贴板";
+            }
+            catch (Exception error)
+            {
+                Settings.Log(error);
+                clipboardStatus = "剪贴板复制失败";
+            }
+            _tray!.Text = $"GameSnap · 已保存 {result.Image.PixelWidth} × {result.Image.PixelHeight} · {clipboardStatus}";
+            _window?.CaptureSaved(output, $"{result.Source}  ·  {clipboardStatus}");
         }
         catch (Exception error)
         {
@@ -141,6 +160,23 @@ public partial class App : Application
             _window?.SetStatus(_shortcutStatus);
         }
         finally { _quickBusy = false; }
+    }
+
+    private async Task CopyQuickCaptureAsync(BitmapSource image)
+    {
+        const int ClipboardCannotOpen = unchecked((int)0x800401D0);
+        for (int attempt = 0; ; attempt++)
+        {
+            try
+            {
+                await Dispatcher.InvokeAsync(() => Clipboard.SetImage(image));
+                return;
+            }
+            catch (ExternalException error) when (error.ErrorCode == ClipboardCannotOpen && attempt < 4)
+            {
+                await Task.Delay(40);
+            }
+        }
     }
 
     private MainWindow GetWindow()
